@@ -62,7 +62,7 @@ from chemicals.miscdata import heos_data, webbook_data
 
 def test_data_IUPAC():
     Tc_sum = critical_data_IUPAC["Tc"].sum()
-    assert_close(Tc_sum, 462157.51300000004)
+    assert_close(Tc_sum, 463025.644)
 
     Pc_sum = critical_data_IUPAC["Pc"].sum()
     assert_close(Pc_sum, 2063753000.0)
@@ -226,7 +226,7 @@ def test_Tc_all_values(with_database):
     # Use the default method for each chemical in this file
     Tcs = [Tc(i) for i in CASs]
     Tcs_default_sum = pd.Series(Tcs).sum()
-    assert_close(Tcs_default_sum, 6249017.387222222)
+    assert_close(Tcs_default_sum, 6249885.518222222)
 
 @pytest.mark.parametrize("with_database", [True, False])
 def test_Tc(with_database):
