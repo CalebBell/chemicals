@@ -96,6 +96,31 @@ def test_B_from_Z():
     assert_close(B_calc, -0.0014966032712675846)
 
 
+@pytest.mark.parametrize("zeros", [0, 1, 2])
+def test_Z_from_virial_density_form_gas_root(zeros):
+    # At P/(RT) = 1 mol/m^3 the volume polynomial factors as
+    # (V - 0.8)(V - 0.15)(V - 0.05). The gas has the largest volume.
+    coeffs = (-0.1675, 0.006) + (0.0,)*zeros
+    assert_close(Z_from_virial_density_form(300., 300.*_R, coeffs), 0.8)
+
+
+def test_Z_from_virial_density_form_zero_padding():
+    expected = Z_from_virial_density_form(300., 1e5, (-1e-4,))
+    assert_close(Z_from_virial_density_form(300., 1e5, (-1e-4, 0., 0.)), expected)
+
+
+def test_Z_from_virial_density_form_quartic():
+    # Molar volumes 0.8, 0.15, 0.1 and -0.05 at P/(RT) = 1 mol/m^3.
+    coeffs = (-0.1625, 0.00125, 0.0006)
+    assert_close(Z_from_virial_density_form(300., 300.*_R, coeffs), 0.8)
+
+
+def test_Z_from_virial_density_form_no_positive_volume():
+    # V^3 - V^2 + 1 is strictly positive for V >= 0.
+    with pytest.raises(ValueError):
+        Z_from_virial_density_form(300., 300.*_R, (0., -1.))
+
+
 def test_Z_from_virial_density_form():
     Z_calc = Z_from_virial_density_form(300.0, 122057.233762653, (1E-4, 1E-5, 1E-6, 1E-7))
     assert_close(Z_calc, 1.2843494052609186)
