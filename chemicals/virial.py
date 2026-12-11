@@ -280,7 +280,10 @@ def Z_from_virial_density_form(T, P, coeffs=tuple()):
 
     Notes
     -----
-    For use with B or with B and C or with B and C and D, optimized equations
+    When several positive real roots exist, the gas root is taken as the
+    largest molar volume (lowest molar density).
+
+    For use with B or with B and C, optimized equations
     are used to obtain the compressibility factor directly.
     If more coefficients are provided, uses numpy's roots function to solve
     this equation. This takes substantially longer as the solution is
@@ -322,8 +325,12 @@ def Z_from_virial_density_form(T, P, coeffs=tuple()):
     if l == 2:
         B, C = coeffs[0], coeffs[1]
         sln = roots_cubic(-P/(R*T), 1.0, B, C)
-        # print(sln)
-        V = sln[0].real
+        V = 0.0
+        for root in sln:
+            if root.imag == 0.0 and root.real > V:
+                V = root.real
+        if V == 0.0:
+            raise ValueError("Could not find positive real volume")
         Z = P*V/(R*T)
         return Z
     size = l + 2
@@ -333,9 +340,12 @@ def Z_from_virial_density_form(T, P, coeffs=tuple()):
     for i in range(l):
         arr[-3-i] = coeffs[i]
     solns = np.roots(arr)
+    rho_min = float("inf")
     for rho in solns:
-        if abs(rho.imag) < 1e-12 and rho.real > 0.0:
-            return float(P/(R*T*rho.real))
+        if abs(rho.imag) < 1e-12 and 0.0 < rho.real < rho_min:
+            rho_min = rho.real
+    if rho_min < float("inf"):
+        return float(P/(R*T*rho_min))
     raise ValueError("Could not find real root")
 
 
