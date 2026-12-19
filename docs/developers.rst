@@ -37,6 +37,18 @@ Adding new functionality is possible without compromising load speed, RAM usage 
 
 In an ideal world, new contributions would come with unit tests, docstrings, an addition to the tutorial if relevant.
 
+One way to contribute through GitHub is to:
+
+#. Fork the repository, clone your fork, and create a topic branch with
+   ``git checkout -b add-dipole-source``.
+#. Keep each commit focused on one change and include any related tests and
+   documentation.
+#. Run the relevant tests locally (see `Running Tests`_) and build the
+   `Documentation`_ if you changed the guide or docstrings.
+#. Push the branch to your fork with ``git push -u origin add-dipole-source``.
+   Open a pull request against ``CalebBell/chemicals`` describing the change
+   and how you checked it.
+
 Running Tests
 -------------
 From the root directory of the project you downloaded with `git clone https://github.com/CalebBell/chemicals.git`, run the following command:
@@ -65,6 +77,29 @@ This should only take a few seconds, and show red output if a test is broken. To
 
 If a test you added appears in this list, consider splitting it into a fast portion and a slow portion.
 
+Testing a data source
+~~~~~~~~~~~~~~~~~~~~~
+The following test adapts the checks in ``tests/test_dipole.py``. The column
+sum can catch missing or changed records, while a lookup checks that the
+public function returns the right value for a particular compound.
+
+.. code-block:: python
+
+   import pytest
+   from fluids.numerics import assert_close
+   from chemicals import dipole
+
+   def test_poling_dipoles():
+       total = dipole.dipole_data_Poling["dipole_moment"].sum()
+       assert_close(total, 248.6)
+       assert_close(dipole.dipole_moment(CASRN="75-52-5", method="POLING"), 3.1)
+       with pytest.raises(ValueError):
+           dipole.dipole_moment(CASRN="78-78-4", method="FAIL")
+
+Use ``assert_close`` to allow for floating-point rounding. Keep only the
+call that should fail inside ``pytest.raises`` so the test checks that an
+unknown method raises the expected exception.
+
 Docstrings
 ----------
 The docstrings follow Pep8, most of the numpydoc standard,
@@ -87,8 +122,41 @@ was used once to format the docstrings with the tool `docformatter <https://gith
 
 This does not quite match numpydoc's recommended 75 character limit.
 
+Here is a shortened NumPyDoc docstring for ``Z`` in ``chemicals/utils.py``.
+Give each parameter its type and SI units, and use ``[-]`` for a dimensionless
+result. The ``Examples`` section doubles as a `Doctest`_.
+
+.. code-block:: python
+
+   """Calculate the compressibility factor of a gas.
+
+   Parameters
+   ----------
+   T : float
+       Temperature, [K]
+   P : float
+       Pressure, [Pa]
+   V : float
+       Molar volume, [m^3/mol]
+
+   Returns
+   -------
+   Z : float
+       Compressibility factor, [-]
+
+   Examples
+   --------
+   >>> from chemicals.utils import Z
+   >>> round(Z(600, P=1E6, V=0.00463), 6)
+   0.928102
+   """
+
 Doctest
 -------
+The example above rounds the displayed result to six decimal places. Cover
+that same calculation in a unit test using the unrounded result, as
+``test_Z`` in ``tests/test_utils.py`` does with ``assert_close``.
+
 As anyone who has used doctest before knows, floating-point calculations have trivially different results across platforms. An example cause of this is that most compilers have different sin/cos implementations which are not identical. However, docstrings are checked bit-for-bit, so consistent output is important. Python is better than most languages at maintaining the same results between versions but it is still an issue.
 
 The docstrings are not considered sufficiently consistent to be part of the automated CI infrastructure. All functionality tested by docstrings should also be tested as part of the unit tests.
@@ -180,6 +248,29 @@ Github Actions is presently used. They test only code in the `release` branch. S
 Load Speed
 ----------
 On CPython, `chemicals` will load Numpy on load if it is available and `SciPy` and `Pandas` when they are needed. Numpy loads in ~150 ms. Chemicals alone loads in ~15 ms. It is intended for this to increase only slowly.
+
+For example, ``chemicals/dipole.py`` registers four files at import time.
+The following call records where to find the Poling data and how to read it,
+so importing the module can finish without reading the file:
+
+.. code-block:: python
+
+   register_df_source(folder, "Poling Dipole.csv")
+
+Consider the first line of ``test_poling_dipoles`` above. If
+``dipole_data_Poling`` is still missing from the module, Python calls its
+module-level ``__getattr__`` with that name. For a recognized dataset name,
+``__getattr__`` calls ``_load_dipole_data()``, which retrieves all four tables
+and builds the ``dipole_sources`` mapping. Here is the Poling lookup inside
+that loader:
+
+.. code-block:: python
+
+   dipole_data_Poling = data_source("Poling Dipole.csv")
+
+``data_source`` reads the registered file on demand and caches the resulting
+DataFrame. The loader assigns ``dipole_data_Poling`` as a module global, so
+later access to ``dipole.dipole_data_Poling`` finds the table directly.
 
 RAM Usage
 ---------
