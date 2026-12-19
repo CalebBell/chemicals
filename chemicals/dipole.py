@@ -67,6 +67,7 @@ folder = os_path_join(source_path, "Misc")
 dipole_data_CCDB: DataFrame
 dipole_data_Muller: DataFrame
 dipole_data_Poling: DataFrame
+dipole_data_psi4_2022a: DataFrame
 dipole_sources: dict[str, DataFrame]
 
 CCCBDB = "CCCBDB"
@@ -82,7 +83,7 @@ register_df_source(folder, "psi4_dipoles.tsv")
 _dipole_data_loaded = False
 @mark_numba_incompatible
 def _load_dipole_data() -> None:
-    global dipole_data_CCDB, dipole_data_Muller, dipole_data_Poling, dipole_sources
+    global _dipole_data_loaded, dipole_data_CCDB, dipole_data_Muller, dipole_data_Poling, dipole_data_psi4_2022a, dipole_sources
     dipole_data_CCDB = data_source("cccbdb.nist.gov Dipoles.csv")
     dipole_data_Muller = data_source("Muller Supporting Info Dipoles.csv")
     dipole_data_Poling = data_source("Poling Dipole.csv")
@@ -93,6 +94,7 @@ def _load_dipole_data() -> None:
         POLING: dipole_data_Poling,
         PSI4_2022A: dipole_data_psi4_2022a,
     }
+    _dipole_data_loaded = True
 
 def __getattr__(name: str):
     if name in ("dipole_data_Poling", "dipole_data_CCDB", "dipole_data_Muller", "dipole_data_psi4_2022a"):

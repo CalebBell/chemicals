@@ -597,3 +597,30 @@ def test_Arrhenius_extrapolation_derivatives():
     assert_close(d3P_dT3_analytical, 0.012727872786932212, rtol=1e-13)
     d3P_dT3_numerical = derivative(lambda T: d2Arrhenius_extrapolation_dT2(T, T_ref, P_ref, slope), T, dx=T*1e-6)
     assert_close(d3P_dT3_analytical, d3P_dT3_numerical, rtol=1e-8)
+
+
+def test_vapor_pressure_edge_guards_and_getattr():
+    import math
+    from chemicals import vapor_pressure as vp
+
+    assert vp.Psub_data_Landolt_Antoine.shape[0] > 0
+
+    assert_close(
+        dTRC_Antoine_extended_dT(273.15, 227.51, 0.0, 8.95894, 510.595, -15.95, 2.41377, -93.74, 7425.9),
+        dAntoine_dT(273.15, 8.95894, 510.595, -15.95, base=10.0),
+        rtol=1e-13,
+    )
+    assert_close(
+        d2TRC_Antoine_extended_dT2(273.15, 227.51, 0.0, 8.95894, 510.595, -15.95, 2.41377, -93.74, 7425.9),
+        d2Antoine_dT2(273.15, 8.95894, 510.595, -15.95, base=10.0),
+        rtol=1e-13,
+    )
+    jac0 = TRC_Antoine_extended_fitting_jacobian([273.15], 227.51, 0.0, 8.95894, 510.595, -15.95, 2.41377, -93.74, 7425.9)
+    assert all(math.isfinite(val) for val in jac0[0])
+
+    assert dWagner_dT(200.0, 190.551, 4599200, -6.02242, 1.26652, -0.5707, -1.366) == 0.0
+    assert d2Wagner_dT2(200.0, 190.551, 4599200, -6.02242, 1.26652, -0.5707, -1.366) == 0.0
+    assert dWagner_original_dT(200.0, 190.53, 4596420., -6.00435, 1.1885, -0.834082, -1.22833) == 0.0
+    assert d2Wagner_original_dT2(200.0, 190.53, 4596420., -6.00435, 1.1885, -0.834082, -1.22833) == 0.0
+    assert math.isinf(d2Wagner_dT2(190.551, 190.551, 4599200, -6.02242, 1.26652, -0.5707, -1.366))
+    assert math.isinf(d2Wagner_original_dT2(190.53, 190.53, 4596420., -6.00435, 1.1885, -0.834082, -1.22833))

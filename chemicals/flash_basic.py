@@ -531,8 +531,12 @@ def flash_Tb_Tc_Pc(zs, Tbs, Tcs, Pcs, T=None, P=None, VF=None):
     This model uses `flash_inner_loop` to solve the Rachford-Rice problem.
 
     .. math::
-        K_i = \frac{P_{c,i}^{\left(\frac{1}{T} - \frac{1}{T_{b,i}} \right) /
-        \left(\frac{1}{T_{c,i}} - \frac{1}{T_{b,i}} \right)}}{P}
+        K_i = \frac{P_0 \left(\frac{P_{c,i}}{P_0}\right)^{\left(\frac{1}{T} -
+        \frac{1}{T_{b,i}} \right) / \left(\frac{1}{T_{c,i}} -
+        \frac{1}{T_{b,i}} \right)}}{P}
+
+    where :math:`P_0 = 101325\text{ Pa}` (1 atm) is the reference pressure of
+    the normal boiling point.
 
     Parameters
     ----------
@@ -591,7 +595,7 @@ def flash_Tb_Tc_Pc(zs, Tbs, Tcs, Pcs, T=None, P=None, VF=None):
     >>> Tbs = [184.55, 371.53]
     >>> zs = [0.4, 0.6]
     >>> flash_Tb_Tc_Pc(zs=zs, Tcs=Tcs, Pcs=Pcs, Tbs=Tbs, T=300, P=1e5)
-    (300, 100000.0, 0.3807040748145, [0.0311578430365, 0.968842156963], [0.9999999998827, 1.1729141887e-10])
+    (300, 100000.0, 0.4216012184182206, [0.020972724613915104, 0.979027275386085], [0.9199911781376828, 0.08000882186231704])
 
     References
     ----------
@@ -606,19 +610,19 @@ def flash_Tb_Tc_Pc(zs, Tbs, Tcs, Pcs, T=None, P=None, VF=None):
     cmps = range(N)
     # Assume T and P to begin with
     if T is not None and P is not None:
-        Ks = [Pcs[i]**((1.0/T - 1.0/Tbs[i])/(1.0/Tcs[i] - 1.0/Tbs[i]))/P for i in cmps]
+        Ks = [101325.0*(Pcs[i]/101325.0)**((1.0/T - 1.0/Tbs[i])/(1.0/Tcs[i] - 1.0/Tbs[i]))/P for i in cmps]
         return (T, P) + flash_inner_loop(zs=zs, Ks=Ks, check=True)
 
     if T is not None and VF == 0:
         P_bubble = 0.0
         for i in cmps:
-            P_bubble += zs[i]*Pcs[i]**((1.0/T - 1.0/Tbs[i])/(1.0/Tcs[i] - 1.0/Tbs[i]))
+            P_bubble += zs[i]*101325.0*(Pcs[i]/101325.0)**((1.0/T - 1.0/Tbs[i])/(1.0/Tcs[i] - 1.0/Tbs[i]))
         return flash_Tb_Tc_Pc(zs, Tbs, Tcs, Pcs, T=T, P=P_bubble)
     if T is not None and VF == 1:
         # Checked to be working vs. PT implementation.
         P_dew = 0.
         for i in cmps:
-            P_dew += zs[i]/( Pcs[i]**((1.0/T - 1.0/Tbs[i])/(1.0/Tcs[i] - 1.0/Tbs[i])) )
+            P_dew += zs[i]/(101325.0*(Pcs[i]/101325.0)**((1.0/T - 1.0/Tbs[i])/(1.0/Tcs[i] - 1.0/Tbs[i])))
         P_dew = 1./P_dew
         return flash_Tb_Tc_Pc(zs, Tbs, Tcs, Pcs, T=T, P=P_dew)
     elif T is not None and VF is not None:
@@ -638,7 +642,7 @@ def flash_Tb_Tc_Pc(zs, Tbs, Tcs, Pcs, T=None, P=None, VF=None):
             T_guess = abs(T_guess)
             P_dew = 0.
             for i in range(len(zs)):
-                P_dew += zs[i]/( Pcs[i]**((1.0/T_guess - 1.0/Tbs[i])/(1.0/Tcs[i] - 1.0/Tbs[i])) )
+                P_dew += zs[i]/(101325.0*(Pcs[i]/101325.0)**((1.0/T_guess - 1.0/Tbs[i])/(1.0/Tcs[i] - 1.0/Tbs[i])))
             P_dew = 1./P_dew
             err = P_dew - P
             return err
@@ -660,7 +664,7 @@ def flash_Tb_Tc_Pc(zs, Tbs, Tcs, Pcs, T=None, P=None, VF=None):
             T_guess = abs(T_guess)
             P_bubble = 0.0
             for i in cmps:
-                P_bubble += zs[i]*Pcs[i]**((1.0/T_guess - 1.0/Tbs[i])/(1.0/Tcs[i] - 1.0/Tbs[i]))
+                P_bubble += zs[i]*101325.0*(Pcs[i]/101325.0)**((1.0/T_guess - 1.0/Tbs[i])/(1.0/Tcs[i] - 1.0/Tbs[i]))
             err = P_bubble - P
             return err
         # 2/3 average critical point
@@ -676,8 +680,8 @@ def flash_Tb_Tc_Pc(zs, Tbs, Tcs, Pcs, T=None, P=None, VF=None):
             T_bubble = abs(secant(to_solve, T_guess, low=T_low_guess, high=T_MAX, maxiter=50, ytol=1e-2, bisection=True)) # , high=Tc_pseudo*4
         return flash_Tb_Tc_Pc(zs, Tbs, Tcs, Pcs, T=T_bubble, P=P)
     elif P is not None and VF is not None:
-        T_low = flash_Tb_Tc_Pc(zs, Tbs, Tcs, Pcs, P=P, VF=1)[0]
-        T_high = flash_Tb_Tc_Pc(zs, Tbs, Tcs, Pcs, P=P, VF=0)[0]
+        T_low = flash_Tb_Tc_Pc(zs, Tbs, Tcs, Pcs, P=P, VF=0)[0]
+        T_high = flash_Tb_Tc_Pc(zs, Tbs, Tcs, Pcs, P=P, VF=1)[0]
         info = []
         def err(T):
             T_calc, P_calc, VF_calc, xs, ys = flash_Tb_Tc_Pc(zs, Tbs, Tcs, Pcs, T=T, P=P)
@@ -943,8 +947,8 @@ def flash_ideal(zs, funcs, Tcs=None, T=None, P=None, VF=None):
     elif P is not None and VF is not None:
         bound = True
         try:
-            T_low = flash_ideal(zs, funcs, Tcs, P=P, VF=1)[0]
-            T_high = flash_ideal(zs, funcs, Tcs, P=P, VF=0)[0]
+            T_low = flash_ideal(zs, funcs, Tcs, P=P, VF=0)[0]
+            T_high = flash_ideal(zs, funcs, Tcs, P=P, VF=1)[0]
         except:
             bound = False
         info = []

@@ -291,3 +291,14 @@ def test_T_star():
 
     with pytest.raises(Exception):
         T_star(300)
+
+
+def test_molecular_diameter_methods_lazy_load():
+    from chemicals import lennard_jones as lj
+
+    prev = lj._LJ_data_loaded
+    lj._LJ_data_loaded = False
+    try:
+        assert lj.molecular_diameter_methods("64-17-5")
+    finally:
+        lj._LJ_data_loaded = prev

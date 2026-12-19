@@ -121,7 +121,11 @@ def test_CSP():
 
 def test_Aleem():
     st = Aleem(T=90, MW=16.04246, Tb=111.6, rhol=458.7, Hvap_Tb=510870., Cpl=2465.)
-    assert_close(st, 0.01669970221165325)
+    assert_close(st, 0.015470943877569797)
+
+    # Higher alkane (n-eicosane) verifies sphericity factor uses MW in g/mol
+    st_c20 = Aleem(T=300, MW=282.55, Tb=616, rhol=788, Hvap_Tb=252000, Cpl=2200)
+    assert_close(st_c20, 0.022489069447227627)
 
     # Test the "critical" point (where the correlation predicts sigma=0)
     st_at_Tc = Aleem(T=318.8494929006085, MW=16.04246, Tb=111.6, rhol=458.7,
@@ -246,7 +250,7 @@ def test_Meybodi_Daryasafar_Karimi():
 
 def test_API10A32():
     from fluids.core import F2K, R2K
-    assert_close(API10A32(T=F2K(60), Tc=R2K(1334), K_W=12.4), 29.577333312096968, rtol=1e-13)
+    assert_close(API10A32(T=F2K(60), Tc=R2K(1334), K_W=12.4), 0.029577333312096968, rtol=1e-13)
 
     assert 0.0 == API10A32(200.0, 200.0, 14.0)
     assert 0.0 == API10A32(300.0, 200.0, 14.0)

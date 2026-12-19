@@ -60,3 +60,5 @@ def test_dipole():
     # git can track everything
     val = dipole_moment(CASRN="64-17-5", method="PSI4_2022A")
     assert val > 1
+    assert dipole._dipole_data_loaded is True
+    assert dipole.dipole_data_psi4_2022a.shape[0] > 0
