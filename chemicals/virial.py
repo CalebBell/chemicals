@@ -325,11 +325,11 @@ def Z_from_virial_density_form(T, P, coeffs=tuple()):
     if l == 2:
         B, C = coeffs[0], coeffs[1]
         sln = roots_cubic(-P/(R*T), 1.0, B, C)
-        V = 0.0
-        for root in sln:
+        for root in reversed(sln):
             if root.imag == 0.0 and root.real > V:
                 V = root.real
-        if V == 0.0:
+                break
+        else:
             raise ValueError("Could not find positive real volume")
         Z = P*V/(R*T)
         return Z
