@@ -2852,9 +2852,18 @@ def mixing_logarithmic(fracs: list[float], props: list[float]) -> float | None:
     >>> mixing_logarithmic([0.1, 0.9], [0.01, 0.02])
     0.01866065983073615
     """
+    if fracs is None or props is None:
+        return None
+    n = len(fracs)
+    if n == 0 or n != len(props):
+        return None
     tot = 0.0
-    for i in range(len(fracs)):
-        tot += fracs[i]*trunc_log(props[i])
+    for i in range(n):
+        fi = fracs[i]
+        pi = props[i]
+        if fi is None or pi is None:
+            return None
+        tot += fi*trunc_log(pi)
     return trunc_exp(tot)
 
 def mixing_power(fracs: list[float], props: list[float], r: int) -> float:
