@@ -349,6 +349,7 @@ def molecular_diameter_methods(CASRN: str | None=None, Tc: float | None=None, Pc
     --------
     molecular_diameter
     """
+    if not _LJ_data_loaded: _load_LJ_data()
     methods = list_available_methods_from_df_dict(LJ_sources, CASRN, "molecular_diameter")
     if Tc:
         if Pc:

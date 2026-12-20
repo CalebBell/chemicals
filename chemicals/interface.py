@@ -1053,8 +1053,9 @@ def Aleem(T: float, MW: float, Tb: float, rhol: float, Hvap_Tb: float, Cpl: floa
 
     Notes
     -----
-    Internal units of molecuar weight are kg/mol. This model is dimensionally
-    consistent.
+    Internal units of molecular weight are kg/mol except in the dimensionless
+    sphericity factor :math:`\phi`, which uses g/mol. This model is
+    dimensionally consistent.
 
     This model does not use the critical temperature. After it predicts a
     surface tension of 0 at a sufficiently high temperature, it returns
@@ -1079,7 +1080,7 @@ def Aleem(T: float, MW: float, Tb: float, rhol: float, Hvap_Tb: float, Cpl: floa
 
     >>> Aleem(T=90, MW=16.04246, Tb=111.6, rhol=458.7, Hvap_Tb=510870.,
     ... Cpl=2465.)
-    0.01669970230131523
+    0.015470943877569797
 
     References
     ----------
@@ -1088,8 +1089,8 @@ def Aleem(T: float, MW: float, Tb: float, rhol: float, Hvap_Tb: float, Cpl: floa
        Liquids." Petroleum Science and Technology 33, no. 23-24 (December 17,
        2015): 1908-15. doi:10.1080/10916466.2015.1110593.
     """
-    MW = MW*1e-3 # Use kg/mol for consistency with the other units
     sphericity = 1. - MW*(0.0047 - 6.8E-6*MW)
+    MW = MW*1e-3 # Use kg/mol for consistency with the other units
     res = sphericity*MW**(1.0/3.0)/(6.*N_A**(1.0/3.0))*rhol**(2.0/3.)*(Hvap_Tb + Cpl*(Tb-T))
     if res < 0.0:
         return 0.0
@@ -1311,7 +1312,7 @@ def API10A32(T: float, Tc: float, K_W: float) -> float:
 
     >>> from fluids.core import F2K, R2K
     >>> API10A32(T=F2K(60), Tc=R2K(1334), K_W=12.4)
-    29.577333312096968
+    0.029577333312096968
 
     References
     ----------
@@ -1320,7 +1321,7 @@ def API10A32(T: float, Tc: float, K_W: float) -> float:
     """
     if T >= Tc:
         return 0.0
-    return 673.7*((Tc-T)/Tc)**1.232/K_W
+    return 673.7e-3*((Tc-T)/Tc)**1.232/K_W
 
 ### Surface Tension Mixtures
 

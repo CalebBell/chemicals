@@ -171,10 +171,11 @@ def _load_combustion_data():
 
 def __getattr__(name):
     if name in ("florian_liming_ron_experimental",
+                "florian_liming_mon_experimental",
                 "florian_liming_ron_mon_ann",
                 "combustdb_ron",
                 "combustdb_predictions",
-                "dahmen_marquardt_iqt"
+                "dahmen_marquardt_iqt",
                 "RON_sources",
                 "MON_sources",
                 "ignition_delay_sources"):
@@ -396,9 +397,6 @@ def ignition_delay_methods(CASRN):
     --------
     ignition_delay
     """
-    if dr.USE_CONSTANTS_DATABASE:
-        val, found = database_constant_lookup(CASRN, "IGNITION_DELAY")
-        if found: return val
     if not _combustion_data_loaded: _load_combustion_data()
     return list_available_methods_from_df_dict(ignition_delay_sources, CASRN, "IGNITION_DELAY")
 
@@ -449,6 +447,9 @@ def ignition_delay(CASRN, method=None):
        https://doi.org/10.1021/acs.energyfuels.5b01032.
 
     """
+    if dr.USE_CONSTANTS_DATABASE and method is None:
+        val, found = database_constant_lookup(CASRN, "IGNITION_DELAY")
+        if found: return val
     if not _combustion_data_loaded: _load_combustion_data()
     if method:
         value = retrieve_from_df_dict(ignition_delay_sources, CASRN, "IGNITION_DELAY", method)
@@ -653,6 +654,8 @@ def IDT_to_DCN(IDT):
        https://doi.org/10.1021/acs.energyfuels.5b01032.
     """
     IDT *= 1000.0
+    if IDT <= 1.512:
+        raise ValueError("IDT must be greater than 0.001512 s (1.512 ms)")
     if 3.1 < IDT < 6.5:
         return 4.46 + (186.6/IDT)
     else:
@@ -1305,17 +1308,25 @@ def combustion_data(formula=None, stoichiometry=None, Hf=None, MW=None,
        9th ed.; McGraw-Hill Education, 2018
 
     """
+    atoms = None
     if formula:
         if stoichiometry:
             raise ValueError("must specify either `formula` or `stoichiometry`, not both")
         atoms = as_atoms(formula)
+    elif not stoichiometry:
+        raise ValueError("must specify either `formula` or `stoichiometry`, none specified")
     if not stoichiometry:
-        try:
-            stoichiometry = combustion_stoichiometry(atoms, MW, missing_handling)
-        except NameError:
-            raise ValueError("must specify either `formula` or `stoichiometry`, none specified")
+        stoichiometry = combustion_stoichiometry(atoms, MW, missing_handling)
     if MW is None:
-        MW = molecular_weight(atoms)
+        if atoms is not None:
+            MW = molecular_weight(atoms)
+        else:
+            MW = 0.0
+            for species, coeff in stoichiometry.items():
+                if species == "Ash":
+                    MW += coeff
+                else:
+                    MW += coeff * molecular_weight(simple_formula_parser(species))
     if method:
         method = method.capitalize()
     elif Hf is not None and (HHV is not None or LHV is not None):
@@ -1323,6 +1334,8 @@ def combustion_data(formula=None, stoichiometry=None, Hf=None, MW=None,
     elif Hf is None:
         if LHV is None:
             if HHV is None:
+                if atoms is None:
+                    raise ValueError("must specify `formula` when neither `Hf`, `LHV`, nor `HHV` is provided")
                 method = DULONG
                 z = mass_fractions(atoms)
                 if z.get("O", 0) > 0.105: method = BOIE
@@ -1333,13 +1346,17 @@ def combustion_data(formula=None, stoichiometry=None, Hf=None, MW=None,
     else:
         method = STOICHIOMETRY
     if method == DULONG:
+        if atoms is None:
+            raise ValueError("must specify `formula` when method is 'Dulong'")
         HHV = MW * HHV_modified_Dulong(mass_fractions(atoms))
         if Hf is not None: raise ValueError("cannot specify Hf if method is 'Dulong'")
-        Hf = HHV - HHV_stoichiometry(stoichiometry, 0)
+        Hf = HHV_stoichiometry(stoichiometry, 0) - HHV
     elif method == BOIE:
+        if atoms is None:
+            raise ValueError("must specify `formula` when method is 'Boie'")
         HHV = MW * HHV_Boie(mass_fractions(atoms))
         if Hf is not None: raise ValueError("cannot specify Hf if method is 'Boie'")
-        Hf = HHV - HHV_stoichiometry(stoichiometry, 0)
+        Hf = HHV_stoichiometry(stoichiometry, 0) - HHV
     elif method == STOICHIOMETRY:
         if Hf is None: raise ValueError("must specify Hf if method is 'Stoichiometry'")
         HHV = HHV_stoichiometry(stoichiometry, Hf)
@@ -1715,7 +1732,7 @@ def fuel_air_spec_solver(zs_air: list[float], zs_fuel: list[float], CASs: list[s
             comb_ans = combustion_products_mixture(atomss, zs_fuel, reactivities=reactivities, CASs=CASs,
                                                    combustion_stoichiometries=combustion_stoichiometries)
             O2_burnt_n_fuel = -comb_ans["O2"]
-            H2O_from_fuel_n = comb_ans["H2O"]
+            H2O_from_fuel_n = comb_ans.get("H2O", 0.0)
             n_delta = 0.0
             for v in comb_ans.values():
                 n_delta += v

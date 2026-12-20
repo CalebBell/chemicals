@@ -410,3 +410,58 @@ def test_combustion_products_mixture():
     combustion_stoichiometries = [{"N2": 1.0}, {"O2": 1.0}, {"Ar": 1}, {"CO2": 1}, {"H2O": 1.0}, {"CO2": 1, "O2": -2.0, "H2O": 2.0}, {"CO2": 2, "O2": -3.5, "H2O": 3.0}]
     res = combustion_products_mixture(atomss, ns_to_combust, reactivities, CASs, combustion_stoichiometries=combustion_stoichiometries)
     assert res["O2"] == 0.0
+
+
+def test_combustion_data_Hf_sign_and_stoichiometry_only():
+    # Dulong Hf sign must roundtrip through HHV_stoichiometry
+    cd_dulong = combustion_data({"C": 0.05961, "H": 0.053571, "S": 0.000499, "N": 0.001142, "O": 0.005813, "Ash": 0.105})
+    assert_close(HHV_stoichiometry(cd_dulong.stoichiometry, cd_dulong.Hf), cd_dulong.HHV, rtol=1e-12)
+    assert cd_dulong.Hf < 0.0
+
+    # Boie Hf sign must roundtrip through HHV_stoichiometry
+    cd_boie = combustion_data({"C": 1, "H": 4, "O": 1}, method="Boie")
+    assert_close(HHV_stoichiometry(cd_boie.stoichiometry, cd_boie.Hf), cd_boie.HHV, rtol=1e-12)
+    assert cd_boie.Hf < 0.0
+
+    # Stoichiometry provided without formula or MW
+    cd_stoic = combustion_data(stoichiometry={"CO2": 1, "O2": -1.5, "H2O": 2.0}, Hf=-239100.0)
+    assert_close(cd_stoic.MW, 32.04186, rtol=1e-6)
+    assert_close(cd_stoic.HHV, -726024.0, rtol=1e-9)
+
+    for bad_kwargs in (
+        {"stoichiometry": {"CO2": 1, "O2": -1.5, "H2O": 2.0}},
+        {"stoichiometry": {"CO2": 1, "O2": -1.5, "H2O": 2.0}, "method": "Dulong"},
+        {"stoichiometry": {"CO2": 1, "O2": -1.5, "H2O": 2.0}, "method": "Boie"},
+    ):
+        with pytest.raises(ValueError):
+            combustion_data(**bad_kwargs)
+
+
+def test_IDT_to_DCN_domain_guard():
+    for bad_idt in (0.001, 0.001512, 0.0, -0.001):
+        with pytest.raises(ValueError):
+            IDT_to_DCN(bad_idt)
+
+
+def test_ignition_delay_methods_and_getattr():
+    from chemicals import combustion
+    from chemicals.combustion import ignition_delay_methods
+
+    methods = ignition_delay_methods("110-54-3")
+    assert isinstance(methods, list)
+    assert methods == ["DAHMEN_MARQUARDT"]
+
+    for attr in ("dahmen_marquardt_iqt", "RON_sources", "MON_sources", "ignition_delay_sources", "florian_liming_mon_experimental"):
+        assert getattr(combustion, attr) is not None
+
+
+def test_fuel_air_spec_solver_hydrogen_free():
+    ans = fuel_air_spec_solver(
+        zs_air=[0.79, 0.21, 0.0, 0.0, 0.0],
+        zs_fuel=[0.0, 0.0, 1.0, 0.0, 0.0],
+        CASs=["7727-37-9", "7782-44-7", "630-08-0", "124-38-9", "7732-18-5"],
+        atomss=[{"N": 2}, {"O": 2}, {"C": 1, "O": 1}, {"C": 1, "O": 2}, {"H": 2, "O": 1}],
+        n_air=10.0, frac_out_O2_dry=0.05,
+        MW_air=28.85, MW_fuel=28.01, Vm_air=0.0249, Vm_fuel=0.0249,
+    )
+    assert_close(ans["frac_out_O2_dry"], 0.05, rtol=1e-12)

@@ -358,10 +358,12 @@ def GWP(CASRN: str, method: str | None=None) -> float | None:
     if method:
         if method in _IPCC_2021_GWP_keys_by_method:
             key, df = _IPCC_2021_GWP_keys_by_method[method], IPCC_2021_GWPs
-        if method in _IPCC_2014_GWP_keys_by_method:
+        elif method in _IPCC_2014_GWP_keys_by_method:
             key, df = _IPCC_2014_GWP_keys_by_method[method], IPCC_2014_GWPs
         elif method in _IPCC_2007_GWP_keys_by_method:
             key, df = _IPCC_2007_GWP_keys_by_method[method], IPCC_2007_GWPs
+        else:
+            raise ValueError(f"Unrecognized method {method!r}; supported methods are {GWP_all_methods}")
         return retrieve_from_df(df, CASRN, key)
     else:
         try:
@@ -440,6 +442,8 @@ def GTP(CASRN, method=None):
             key, df = _IPCC_2021_GTP_keys_by_method[method], IPCC_2021_GWPs
         elif method in _IPCC_2014_GTP_keys_by_method:
             key, df = _IPCC_2014_GTP_keys_by_method[method], IPCC_2014_GWPs
+        else:
+            raise ValueError(f"Unrecognized method {method!r}; supported methods are {GTP_all_methods}")
         return retrieve_from_df(df, CASRN, key)
     else:
         try:

@@ -93,7 +93,7 @@ def test_GWP():
     GWP_available = GWP_methods(CASRN="56-23-5")
     assert set(GWP_available) == set(GWP_all_methods)
 
-    with pytest.raises(Exception):
+    with pytest.raises(ValueError):
         GWP(CASRN="74-82-8", method="BADMETHOD")
 
     assert GWP("7732-18-5", method=None) is None
@@ -208,3 +208,6 @@ def test_GTP_stuff():
     assert frozenset(GTP_methods("10024-97-2")) == frozenset(GTP_all_methods)
 
     assert GTP("50-00-0") is None
+
+    with pytest.raises(ValueError):
+        GTP("74-82-8", method="BADMETHOD")

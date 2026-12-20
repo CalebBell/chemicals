@@ -384,7 +384,7 @@ def __getattr__(name: str) -> DataFrame:
                 "Psat_values_Perrys2_8", "Psat_data_VDI_PPDS_3", "Psat_values_VDI_PPDS_3",
                 "Psat_data_Alcock_elements", "Psat_values_Alcock_elements",
                 "Psub_data_Alcock_elements", "Psub_values_Alcock_elements",
-                "Landolt_data_sublimation_Antoine", "Psub_values_Landolt_Antoine",
+                "Psub_data_Landolt_Antoine", "Psub_values_Landolt_Antoine",
                 "Psat_data_Landolt_Antoine", "Psat_values_Landolt_Antoine"):
         load_vapor_pressure_dfs()
         return globals()[name]
@@ -1181,7 +1181,7 @@ def dTRC_Antoine_extended_dT(T, Tc, to, A, B, C, n, E, F):
     f = 0.43429
     ln10 = 2.302585092994046
     x = (T - to - 273.15)/Tc
-    if x < 0.0:
+    if x <= 0.0:
         return dAntoine_dT(T, A, B, C, base=10.0)
     x0 = C + T
     x1 = -T + T_ref + to
@@ -1262,7 +1262,7 @@ def d2TRC_Antoine_extended_dT2(T, Tc, to, A, B, C, n, E, F):
     T_ref = 273.15
     f = 0.43429
     x = (T - to - 273.15)/Tc
-    if x < 0.0:
+    if x <= 0.0:
         return d2Antoine_dT2(T, A, B, C, base=10.0)
     x0 = 2.302585092994046
     x1 = C + T
@@ -1401,6 +1401,8 @@ def dWagner_original_dT(T, Tc, Pc, a, b, c, d):
     3593.70783283
     """
     Tr = T/Tc
+    if Tr > 1.0:
+        return 0.0
     tau = 1.0 - Tr
     tau2 = tau*tau
     tau3 = tau2*tau
@@ -1477,6 +1479,8 @@ def d2Wagner_original_dT2(T, Tc, Pc, a, b, c, d):
     296.87593368224
     """
     Tr = T/Tc
+    if Tr > 1.0:
+        return 0.0
     tau = 1.0 - Tr
     tau2 = tau*tau
     tau3 = tau2*tau
@@ -1699,7 +1703,7 @@ def TRC_Antoine_extended_fitting_jacobian(Ts, Tc, to, A, B, C, n, E, F):
         row = out[i]
         T = Ts[i]
         x = (T + v0)*Tc_inv
-        if x < 0.0:
+        if x <= 0.0:
             x0 = C + T
             if x0 > 0.0:
                 x1 = 1.0/x0
@@ -1847,6 +1851,8 @@ def dWagner_dT(T, Tc, Pc, a, b, c, d):
 
     """
     tau = 1.0 - T/Tc
+    if tau < 0.0:
+        return 0.0
     tau2 = tau*tau
     try:
         x0 = 1.0/T
@@ -1918,6 +1924,8 @@ def d2Wagner_dT2(T, Tc, Pc, a, b, c, d):
     296.7091513877
     """
     tau = 1.0 - T/Tc
+    if tau < 0.0:
+        return 0.0
     tau_rt = sqrt(tau)
     tau2 = tau*tau
     try:
