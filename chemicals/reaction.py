@@ -451,8 +451,13 @@ def Hfg(CASRN: str, method: str | None=None) -> float | None:
         * 'JOBACK', an estimation method for organic substances in [5]_
         * 'YAWS', a large compillation of values, mostly estimated (5000 values) [4]_
 
-    'TRC' data may have come from computational procedures, for example petane
-    is off by 30%.
+    The 'TRC' method returns tabulated values without adjusting their
+    reference temperature. Do not assume those values are at 298.15 K.
+    For example, TRC gives -66.6 kJ/mol for methane, whereas ATcT lists
+    -66.531 kJ/mol at 0 K and -74.500 kJ/mol at 298.15 K [7]_. Automatic
+    source selection can also return TRC data. If you need a value at
+    298.15 K, select a method with a verified reference temperature
+    (for example, 'ATCT_G' where available).
 
     Examples
     --------
@@ -491,6 +496,8 @@ def Hfg(CASRN: str, method: str | None=None) -> float | None:
        doi:10.1080/00986448708960487.
     .. [6] Shen, V.K., Siderius, D.W., Krekelberg, W.P., and Hatch, H.W., Eds.,
        NIST WebBook, NIST, http://doi.org/10.18434/T4M88Q
+    .. [7] Active Thermochemical Tables, version 1.228, Argonne National
+       Laboratory. https://atct.anl.gov/Thermochemical%20Data/version%201.228/index.php
     """
     if dr.USE_CONSTANTS_DATABASE and method is None:
         val, found = database_constant_lookup(CASRN, "Hfg")
