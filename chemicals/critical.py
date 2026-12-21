@@ -1914,7 +1914,8 @@ def Grieves_Thodos(zs: list[float], Tcs: list[float], Aijs: list[list[float]]) -
         row = Aijs[i]
         for j in range(N):
             tot += row[j]*zs[j]
-        Tcm += Tcs[i]/(1. + 1./zs[i]*tot)
+        if zs[i] != 0.0:
+            Tcm += Tcs[i]/(1. + 1./zs[i]*tot)
     return Tcm
 
 def modified_Wilson_Tc(zs: list[float], Tcs: list[float], Aijs: list[list[float]]) -> float:
