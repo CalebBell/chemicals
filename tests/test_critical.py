@@ -423,6 +423,12 @@ def test_mixing_Tc():
     Tcm = Grieves_Thodos([0.6449, 0.2359, 0.1192], [425.12, 469.7, 507.6], [[0, 1.2503, 1.516], [0.799807, 0, 1.23843], [0.659633, 0.807474, 0]])
     assert_close(Tcm, 450.1839618758971)
 
+    # An absent component leaves the critical temperature of the other one
+    Tcm = Grieves_Thodos([1.0, 0.0], [304.2, 532.7], [[0, 0.1], [0.2, 0]])
+    assert_close(Tcm, 304.2)
+    Tcm = Grieves_Thodos([0.0, 1.0], [304.2, 532.7], [[0, 0.1], [0.2, 0]])
+    assert_close(Tcm, 532.7)
+
     with pytest.raises(Exception):
         Grieves_Thodos([0.5, 0.5], [508.1, None], [[0, 0.7137], [1.6496, 0]])
 
