@@ -278,7 +278,10 @@ def test_DIPPR9H():
 
 def test_Filippov():
     kl = Filippov([0.258, 0.742], [0.1692, 0.1528])
-    assert_close(kl, 0.15929167628799998)
+    assert_close(kl, 0.15477072371199999)
+    # The order of the components does not change the result
+    kl = Filippov([0.742, 0.258], [0.1528, 0.1692])
+    assert_close(kl, 0.15477072371199999)
 
     with pytest.raises(ValueError):
         Filippov([0.258], [0.1692, 0.1528])

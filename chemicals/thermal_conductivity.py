@@ -1460,7 +1460,7 @@ def Filippov(ws: list[float], ks: list[float]) -> float:
 
     .. math::
         \lambda_m = w_1 \lambda_1 + w_2\lambda_2
-        - 0.72 w_1 w_2(\lambda_2-\lambda_1)
+        - 0.72 w_1 w_2|\lambda_2-\lambda_1|
 
     Parameters
     ----------
@@ -1479,11 +1479,14 @@ def Filippov(ws: list[float], ks: list[float]) -> float:
     This equation is entirely dimensionless; all dimensions cancel.
     The original source has not been reviewed.
     Only useful for binary mixtures.
+    The equation is defined for components ordered such that
+    :math:`\lambda_2 \ge \lambda_1` [3]_. The absolute value applies this
+    ordering, so the components may be given in any order.
 
     Examples
     --------
     >>> Filippov([0.258, 0.742], [0.1692, 0.1528])
-    0.15929167628799998
+    0.15477072371199999
 
     References
     ----------
@@ -1493,11 +1496,16 @@ def Filippov(ws: list[float], ks: list[float]) -> float:
        (8I0E): 67-69A955); Chem. Abstr., 50: 8276 A956).
        Filippov, L. P., and N. S. Novoselova: Vestn. Mosk. Univ., Ser. F
        iz. Mat. Estestv.Nauk, CI0B): 37-40A955); Chem. Abstr., 49: 11366 A955).
+    .. [3] Ibrahim, Taleb H., Muhammad A. Sabri, Nabil Abdel Jabbar, Paul
+       Nancarrow, Farouq S. Mjalli, and Inas AlNashef. "Thermal Conductivities
+       of Choline Chloride-Based Deep Eutectic Solvents and Their Mixtures with
+       Water: Measurement and Estimation." Molecules 25, no. 17 (2020): 3816.
+       doi:10.3390/molecules25173816.
     """
     len_ks = len(ks)
     if len_ks != len(ws) or len_ks != 2:
         raise ValueError("Filippov method is only defined for mixtures of two components")
-    return ws[0]*ks[0] + ws[1]*ks[1] - 0.72*ws[0]*ws[1]*(ks[1] - ks[0])
+    return ws[0]*ks[0] + ws[1]*ks[1] - 0.72*ws[0]*ws[1]*abs(ks[1] - ks[0])
 
 
 
