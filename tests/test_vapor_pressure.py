@@ -38,6 +38,7 @@ from chemicals.vapor_pressure import (
     Lee_Kesler,
     Psat_data_AntoineExtended,
     Psat_data_AntoinePoling,
+    Psat_data_Landolt_Antoine,
     Psat_data_Perrys2_8,
     Psat_data_VDI_PPDS_3,
     Psat_data_WagnerMcGarry,
@@ -299,10 +300,22 @@ def test_WagnerMcGarry_data():
 
 def test_AntoinePoling_data():
     sums_calc =  [Psat_data_AntoinePoling[i].abs().sum() for i in ["A", "B", "C", "Tmin", "Tmax"]]
-    sums = [2959.75131, 398207.29786, 18532.246009999995, 86349.09, 120340.66]
+    sums = [2959.75131, 398207.29786, 18490.456009999994, 86307.3, 120298.87]
     assert_close1d(sums_calc, sums)
 
     assert Psat_data_AntoinePoling.shape == (325, 6)
+
+def test_AntoinePoling_nitrogen_trifluoride():
+    # Must agree with the DIPPR equation of Perry's Table 2-8 between the temperature limits
+    A, B, C, Tmin, Tmax = (float(Psat_data_AntoinePoling.loc['7783-54-2'][i]) for i in ['A', 'B', 'C', 'Tmin', 'Tmax'])
+    C1, C2, C3, C4, C5 = (float(Psat_data_Perrys2_8.loc['7783-54-2'][i]) for i in ['C1', 'C2', 'C3', 'C4', 'C5'])
+    for T in (Tmin, 144.1, Tmax):
+        assert_close(10.0**(A - B/(T + C)), exp(C1 + C2/T + C3*log(T) + C4*T**C5), rtol=0.015)
+
+def test_Landolt_Antoine_decafluorobutane():
+    # NIST WebBook Antoine fit to Brown and Mears (1958) at 260 K
+    A, B, C = (float(Psat_data_Landolt_Antoine.loc['355-25-9'][i]) for i in ['A', 'B', 'C'])
+    assert_close(exp(A - B/(260.0 + C)), 1e5*10.0**(4.1425 - 982.586/(260.0 - 33.624)), rtol=0.05)
 
 def test_WagnerPoling_data():
     sums_calc =  [Psat_data_WagnerPoling[i].abs().sum() for i in ["A", "B", "C", "D", "Tmin", "Tmax", "Tc", "Pc"]]
