@@ -44,6 +44,7 @@ from chemicals.heat_capacity import (
     Lastovka_solid_integral,
     Lastovka_solid_integral_over_T,
     PiecewiseHeatCapacity,
+    Poling,
     Rowlinson_Bondi,
     Rowlinson_Poling,
     Shomate,
@@ -251,10 +252,17 @@ def test_CRC_standard_data():
 
 def test_Cp_data_Poling():
     tots_calc = [Cp_data_Poling[i].abs().sum() for i in ["Tmin", "Tmax", "a0", "a1", "a2", "a3", "a4", "Cpg", "Cpl"]]
-    tots = [40966.0, 301000.0, 1394.792, 10.3125808, 0.024578948000000003, 3.1149673000000004e-05, 1.25391256e-08, 43400.95, 49813.16]
+    tots = [40966.0, 301000.0, 1394.792, 10.3125808, 0.024578948, 3.1149673e-05, 1.25391256e-08, 43367.98, 49813.16]
     assert_close1d(tots_calc, tots)
 
     assert Cp_data_Poling.shape == (367, 10)
+
+    # The polynomials must agree with the tabulated values at 298.15 K (https://webbook.nist.gov/chemistry/,
+    # evaluations by TRC 1997, Gurvich 1989 and Chase 1998)
+    for CAS, Cp in (('590-18-1', 80.15), ('624-64-6', 87.67), ('74-86-2', 44.04), ('463-49-0', 59.03), ('7782-50-5', 33.95)):
+        row = Cp_data_Poling.loc[CAS]
+        assert_close(Poling(298.15, *[float(row[i]) for i in ['a0', 'a1', 'a2', 'a3', 'a4']]), Cp, rtol=0.01)
+        assert_close(row['Cpg'], Cp, rtol=0.01)
 
 def test_Perry_2_153_100():
     tots_calc = [Cp_data_Perry_Table_153_100[i].abs().sum() for i in ['A', 'B', 'C', 'D', 'E', 'Tmin', 'Tmax']]
