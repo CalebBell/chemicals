@@ -327,9 +327,9 @@ def test_Zabransky_dicts():
         coeff_calc = sum_(np.abs([getattr_(k, "coeffs") for k in quasi_dicts[i].values()]))
         assert_close1d(coeff_calc, coeff_sums[i])
 
-    sums = [[108141.20000000004, 153049.59999999992, 16980025.79560638],
+    sums = [[108141.20000000004, 153049.59999999992, 16513025.429746384],
             [15739.999999999998, 22191.1, 60581.66851630001],
-            [223632.70000000065, 291814.8999999999, 146374405.8581997]]
+            [223632.70000000065, 291814.8999999999, 146374427.9181897]]
     get_Tmin_sum = lambda z_splines: sum_([i.Tmin for i in z_splines])
     get_Tmax_sum = lambda z_splines: sum_([i.Tmax for i in z_splines])
     get_coeffs_sum = lambda z_splines: sum_([sum_([abs_(j) for j in i.coeffs]) for i in z_splines])
@@ -339,6 +339,22 @@ def test_Zabransky_dicts():
         Tmax_sums = sum_([get_Tmax_sum(i) for i in spline_tuple])
         coeffs_sums = sum_([get_coeffs_sum(i) for i in spline_tuple])
         assert_close1d([Tmin_sums, Tmax_sums, coeffs_sums], values)
+
+def test_Zabransky_spline_continuity():
+    # The pieces of a spline share a knot, so a mistyped coefficient shows up as
+    # a jump there. Liquid Cp at 298.15 K is from the CRC Handbook (183.2 J/mol/K).
+    from chemicals.heat_capacity import zabransky_dict_iso_s, zabransky_dict_sat_p, zabransky_dict_sat_s
+
+    for d in (zabransky_dict_iso_s, zabransky_dict_sat_s):
+        low, high = d["100-41-4"].models
+        assert_close(low.Tmax, 320.0)
+        assert_close(low.calculate(320.0), high.calculate(320.0), rtol=1e-4)
+        assert_close(d["100-41-4"].calculate(298.15), 183.2, rtol=0.02)
+
+    low, high = zabransky_dict_sat_s["112-92-5"].models
+    assert_close(low.calculate(500.0), high.calculate(500.0), rtol=1e-4)
+    # The quasipolynomial is an independent fit to the same 1-octadecanol data
+    assert_close(low.calculate(400.0), zabransky_dict_sat_p["112-92-5"].calculate(400.0), rtol=0.02)
 
 def test_HeatCapacityClass_methods():
     classes = [ZabranskySpline, ZabranskyQuasipolynomial]
