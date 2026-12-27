@@ -1894,7 +1894,7 @@ def BVirial_Tsonopoulos_extended(T: float, Tc: float, Pc: float, omega: float, a
     chemicals:
 
     .. math::
-        a = -2.188\times 10^{-4} (\mu_r)^4 - 7.831 \times 10^{-21} (\mu_r)^8
+        a = -2.188\times 10^{-11} (\mu_r)^4 - 7.831 \times 10^{-21} (\mu_r)^8
 
     .. math::
         b = 0
@@ -2065,7 +2065,7 @@ def BVirial_Tsonopoulos_extended(T: float, Tc: float, Pc: float, omega: float, a
             if species_type in ("ketone", "aldehyde", "alkyl nitrile",  "ether", "carboxylic acid", "ester"):
                 a, b = -2.14E-4*dipole_r-4.308E-21*dipole_r**8, 0.0
             elif species_type in ("alkyl halide", "mercaptan", "sulfide", "disulfide"):
-                a, b = -2.188E-4*dipole_r**4-7.831E-21*dipole_r**8, 0.0
+                a, b = -2.188E-11*dipole_r**4-7.831E-21*dipole_r**8, 0.0
 
             elif species_type == "alkanol":
                 a, b = 0.0878, 0.00908+0.0006957*dipole_r
