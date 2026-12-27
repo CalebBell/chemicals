@@ -4,7 +4,7 @@ CAS	Name	Formula	A	B	C	Tmin	Tmax
 60-12-8	Phenethyl alcohol 	C8H10O 	-1.4593	-324.57	168.71	270	380
 60-35-5	Acetamide 	C2H5NO 	-1.6341	-422.9	149.84	360	500
 62-53-3	Aniline 	C6H7N 	-1.467	-327.72	138.45	280	460
-64-17-5	Ethanol 	C2H6O 	-2.5972	-846.95	24.124	210	350
+64-17-5	Ethanol 	C2H6O 	-2.5972	-846.95	-24.124	210	350
 64-18-6	Formic acid 	CH2O2 	-1.4442	-311.11	109.61	280	380
 67-56-1	Methanol 	CH4O 	-1.9016	-449.49	23.551	180	290
 67-63-0	2 - Propanol 	C3H8O 	-3.305	-1009.2	18.917	270	360
@@ -18,7 +18,7 @@ CAS	Name	Formula	A	B	C	Tmin	Tmax
 74-90-8	Hydrogen cyanide 	HCN 	-1.6541	-217.4	61.204	250	300
 74-96-4	Bromo ethane 	C2H5Br 	-1.7817	-468.12	-47.339	200	300
 75-03-6	Iodo ethane 	C2H5I 	-1.6258	-446.1	-27.294	270	350
-75-05-8	Aceto nitrile 	C2H3N 	-1.8242	-430.37	13.17	280	360
+75-05-8	Aceto nitrile 	C2H3N 	-1.8242	-430.37	-13.17	280	360
 75-09-2	Dichloro methane 	CH2Cl2 	-1.5147	-316.63	18.104	200	380
 75-10-5	Difluoro methane 	CH2F2 	-3.6081	-1079.9	-185.87	200	290
 75-12-7	Formamide 	CH3NO 	-2.0263	-559.54	78.757	270	320
@@ -63,7 +63,7 @@ CAS	Name	Formula	A	B	C	Tmin	Tmax
 95-57-8	2 - Chloro phenol 	C6H5ClO 	-1.2372	-230.71	169.42	280	450
 96-22-0	3 - Pentanone 	C5H10O 	-2.0685	-628.2	-68.044	270	380
 96-30-0	n - Methyl - 2 - chloro acetamide 	C3H6ClO 	-1.4456	-371.19	140.22	320	350
-96-37-7	Methyl cyclo pentane 	C6H12 	-2.5016	-940.03	132.64	240	330
+96-37-7	Methyl cyclo pentane 	C6H12 	-2.5016	-940.03	-132.64	240	330
 97-53-0	Eugenol 	C10H12O2 	-1.0814	-207.8	191.38	270	380
 97-64-3	Ethyl lactate 	C5H10O3 	-1.7088	-369.1	121.15	270	380
 98-01-1	2 - Furaldehyde 	C5H4O2 	-1.3068	-288.9	102.72	270	380
@@ -95,7 +95,7 @@ CAS	Name	Formula	A	B	C	Tmin	Tmax
 104-76-7	2 - Ethyl - 1 - hexanol 	C8H18O 	-1.9651	-436.77	140.04	270	380
 104-85-8	4-Methyl benzo nitrile 	C 8H7N 	-1.4654	-360.83	80.619	300	420
 104-93-8	4 - Ethoxy toluene 	C9H12O 	-1.8518	-530.68	21.765	280	450
-105-37-3	Ethyl propionate 	C5H10O2 	-2.0255	-577.2	36.36	270	370
+105-37-3	Ethyl propionate 	C5H10O2 	-2.0255	-577.2	-36.36	270	370
 105-40-8	Ethyl - n - methyl carbamate 	C4H9NO2 	-1.5915	-354.47	127.89	290	380
 105-54-4	Ethyl butyrate 	C 6H12O2 	0.3189	-56.932	409.09	280	330
 105-56-6	Ethyl cyano acetate 	C5H7NO2 	-1.9267	-648.38	13.921	350	480
@@ -108,7 +108,7 @@ CAS	Name	Formula	A	B	C	Tmin	Tmax
 106-44-5	p - Cresol 	C7H8O 	-1.3867	-268.79	192.8	280	480
 106-48-9	4 - Chloro phenol 	C6H5ClO 	-1.7219	-507.99	103.79	370	500
 106-93-4	1,2 – Dibromo methane 	C2H4Br2 	-1.2416	-300.36	90.197	280	400
-106-97-8	Butane 	C4H10 	-2.143	-528.24	88.682	180	310
+106-97-8	Butane 	C4H10 	-2.143	-528.24	-88.682	180	310
 106-99-0	1,3 - Butadiene 	C4H6 	-3.0528	-973.83	-145.12	250	400
 107-06-2	1,2 - Dichloro ethane 	C2H4Cl2 	-1.598	-385.16	39.584	270	360
 107-08-4	1 - Iodo propane 	C3H7I 	-1.3648	-292.68	56.586	270	380
@@ -138,11 +138,11 @@ CAS	Name	Formula	A	B	C	Tmin	Tmax
 109-79-5	1 - Butane thiol 	C4H10S 	2.3425	-1606.6	908.1	280	340
 109-94-4	Ethyl formate 	C3H6O 	-1.5771	-297.6	40.866	270	330
 109-97-7	Pyrrole 	C4H5N 	-1.2156	-216.75	131.91	250	350
-110-19-0	Isobutyl acetate 	C6H12O2 	-2.8472	-1268.1	176.33	290	460
+110-19-0	Isobutyl acetate 	C6H12O2 	-2.8472	-1268.1	-176.33	290	460
 110-43-0	2 - Heptanone 	C7H14O 	-1.0164	-55.937	233.86	290	360
 110-54-3	Hexane 	C6H14 	-1.2463	-118.06	134.87	270	340
 110-59-8	Valero nitrile 	C5H9N 	-1.8445	-512.47	4.9088	270	420
-110-74-7	Propyl formate 	C4H8O2 	-2.3847	-858.62	116.02	270	360
+110-74-7	Propyl formate 	C4H8O2 	-2.3847	-858.62	-116.02	270	360
 110-86-1	Pyridine 	C5H5N 	-1.1172	-174.52	133.66	270	390
 110-89-4	Pipiridine 	C5H11N 	-1.5966	-328.47	115	280	380
 110-96-3	Di iso butyl amine 	C 8H19N 	-1.6618	-345.27	71.137	270	400
