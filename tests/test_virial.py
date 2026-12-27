@@ -384,7 +384,7 @@ def test_BVirial_Tsonopoulos_extended():
 
     Bs_calc = [BVirial_Tsonopoulos_extended(430., 405.65, 11.28E6, 0.252608,
                                             a=0, b=0, species_type=i, dipole=0.1) for i in types]
-    Bs = [-9.00253249139901e-05, -9.00253249139901e-05, -8.136808332317606e-05, -9.232253763245037e-05, -9.00558374295638e-05, -9.00558374295638e-05, -9.00558374295638e-05, -9.00558374295638e-05, -9.00558374295638e-05, -9.00558374295638e-05, -9.00558374295638e-05, -9.00558374295638e-05, -9.003498498098181e-05, -9.003498498098181e-05, -9.003498498098181e-05, -9.003498498098181e-05, -7.331249596682434e-05]
+    Bs = [-9.00253249139901e-05, -9.00253249139901e-05, -8.136808332317606e-05, -9.232253763245037e-05, -9.00558374295638e-05, -9.00558374295638e-05, -9.00558374295638e-05, -9.00558374295638e-05, -9.00558374295638e-05, -9.00558374295638e-05, -9.00558374295638e-05, -9.00558374295638e-05, -9.00253249149561e-05, -9.00253249149561e-05, -9.00253249149561e-05, -9.00253249149561e-05, -7.331249596682434e-05]
     assert_close1d(Bs_calc, Bs)
 
     # Test the fast call - with a group specified
@@ -404,6 +404,28 @@ def test_BVirial_Tsonopoulos_extended():
                                             a=-1e-5, b=-1e-7)[0]
     assert_close(calc0, calc1, rtol=1e-10)
 
+
+
+def test_BVirial_Tsonopoulos_extended_alkyl_halide():
+    # Values from the reference equations of state of each fluid in CoolProp, [m^3/mol]
+    # T, Tc, Pc, omega, dipole, B
+    points = [(300.0, 418.626, 6.929e6, 0.1501, 1.892, -411.4e-6), # chloromethane
+              (300.0, 351.255, 5.782e6, 0.2769, 1.978, -296.0e-6), # R-32
+              (300.0, 386.411, 4.5168e6, 0.2752, 2.262, -508.5e-6)] # R-152a
+    for T, Tc, Pc, omega, dipole, B_ref in points:
+        B = BVirial_Tsonopoulos_extended(T, Tc, Pc, omega, species_type="alkyl halide", dipole=dipole)
+        assert_close(B, B_ref, rtol=0.06)
+        # The dipole term should improve on the model without it
+        B_no_dipole = BVirial_Tsonopoulos_extended(T, Tc, Pc, omega)
+        assert abs(B - B_ref) < abs(B_no_dipole - B_ref)
+
+    # a = -2.188e-11*mu_r^4 - 7.831e-21*mu_r^8 with mu_r = 139.6831
+    T, Tc, Pc, omega, dipole = 300.0, 418.626, 6.929e6, 0.1501, 1.892
+    a = -0.0094644966
+    for species_type in ("alkyl halide", "mercaptan", "sulfide", "disulfide"):
+        for order in (-2, -1, 0, 1, 2, 3):
+            assert_close(BVirial_Tsonopoulos_extended(T, Tc, Pc, omega, species_type=species_type, dipole=dipole, order=order),
+                         BVirial_Tsonopoulos_extended(T, Tc, Pc, omega, a=a, order=order), rtol=1e-6)
 
 
 @pytest.mark.slow
