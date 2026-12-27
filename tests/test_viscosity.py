@@ -29,6 +29,7 @@ from fluids.constants import atm, foot, lb, psi
 from fluids.core import F2K, R2K
 from fluids.numerics import assert_close, assert_close1d, derivative
 
+from chemicals.dippr import EQ101
 from chemicals.utils import mixing_simple, normalize
 from chemicals.viscosity import (
     PPDS5,
@@ -97,6 +98,22 @@ def test_VN3_data():
     assert_close1d(tots_calc, tots)
 
     assert mu_data_VN3.shape == (432, 7)
+
+def test_VN3_data_sign_of_C():
+    # A wrong sign of C moves the pole of A + B/(C - T) near the valid range and
+    # the viscosity is off by up to 8 orders of magnitude. Compare with the
+    # independent Dutt-Prasad (or Perry, for acetonitrile) correlations.
+    for CAS in ("64-17-5", "96-37-7", "105-37-3", "106-97-8", "110-19-0", "110-74-7"):
+        A, B, C, Tmin, Tmax = (float(mu_data_VN3.at[CAS, k]) for k in ("A", "B", "C", "Tmin", "Tmax"))
+        A2, B2, C2 = (float(mu_data_Dutt_Prasad.at[CAS, k]) for k in ("A", "B", "C"))
+        for T in (Tmin, 0.5*(Tmin + Tmax), Tmax):
+            assert_close(Viswanath_Natarajan_3(T, A - 3.0, B, C),
+                         Viswanath_Natarajan_3(T, A2 - 3.0, B2, C2), rtol=0.06)
+
+    A, B, C = (float(mu_data_VN3.at["75-05-8", k]) for k in ("A", "B", "C"))
+    coeffs = [float(mu_data_Perrys_8E_2_313.at["75-05-8", k]) for k in ("C1", "C2", "C3", "C4", "C5")]
+    for T in (290.0, 320.0, 350.0):
+        assert_close(Viswanath_Natarajan_3(T, A - 3.0, B, C), EQ101(T, *coeffs), rtol=0.1)
 
 def test_VN2_data():
     tots_calc = [mu_data_VN2[i].abs().sum() for i in ["A", "B", "Tmin", "Tmax"]]

@@ -764,7 +764,7 @@ def Viswanath_Natarajan_3(T: float, A: float, B: float, C: float) -> float:
     log10(1000) from `A`.
 
     .. math::
-        \log_{10} \mu = A + B/(T + C)
+        \log_{10} \mu = A + B/(C - T)
 
     Parameters
     ----------
