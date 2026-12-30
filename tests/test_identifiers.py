@@ -576,6 +576,13 @@ def test_search_chemical_rejects_petroleum_ether():
 
     assert search_chemical("benzene").CASs == "71-43-2"
 
+def test_search_chemical_thiophosphoryl_bromide_is_not_difluorobutane():
+    # 3931-89-3 is PSBr3; it was listed as a synonym of 1,4-difluorobutane
+    with pytest.raises(ValueError):
+        search_chemical("3931-89-3")
+
+    assert search_chemical("372-90-7").formula == "C4H8F2"
+
 def test_search_chemical_2024_update_metadata_organic_names():
     assert search_chemical("112-95-8").common_name == "eicosane"
     assert search_chemical("103554-13-8").common_name == "naphthalene, 2-hexyldecahydro-"
