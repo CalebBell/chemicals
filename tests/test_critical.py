@@ -523,3 +523,10 @@ def test_Tb_Tc_relationship():
         Tb_Tc_relationship(fit="Perry8E")
     with pytest.raises(ValueError):
         Tb_Tc_relationship(Tb=1, Tc=2, fit="Perry8E")
+
+
+def test_Tc_negative_joback_estimate_skipped():
+    assert Tc_methods('35375-29-2') == ['WILSON_JASPERSON']
+    assert Tc('35375-29-2', method='JOBACK') is None
+    assert Tc('35375-29-2') > 0
+    assert Zc('35375-29-2') is None or Zc('35375-29-2') > 0

@@ -222,6 +222,9 @@ def _load_critical_data() -> None:
         WILSON_JASPERSON: critical_data_WilsonJasperson,
     }
 
+    # Joback's method extrapolates to negative Tc for some molecules; treat as missing
+    joback = miscdata.joback_predictions
+    joback.loc[joback['Tc'] <= 0.0, 'Tc'] = float('nan')
     _add_Zc_to_df(miscdata.joback_predictions)
     _add_Zc_to_df(miscdata.webbook_data)
     _add_Zc_to_df(miscdata.heos_data)
